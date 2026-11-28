@@ -2,34 +2,48 @@
 
 This repository contains the macOS Wine launcher and small display helpers for the Windows version of Minecraft: Story Mode. It does not include the game, game assets, saves, Wine, or DXVK.
 
-## Start the game
+## Run it on this Mac
 
-After building the helpers once, start the game by double-clicking:
+Wine, its macOS support files, DXVK, and the game are already installed here. The launcher uses those existing locations by default; you do not need to download Wine or edit the zsh config on this Mac.
 
-`launchers/Play Minecraft Story Mode.command`
-
-You can also launch it from Terminal in the repository folder:
+Build the small helper programs once. Open Terminal and run:
 
 ```sh
-./scripts/launch.zsh
-```
-
-If you have just cloned the repository, or changed the helper source, build the helpers first:
-
-```sh
+cd "$HOME/Downloads/MCSM/Minecraft story Mode Recompiled"
 ./scripts/build.zsh
 ```
 
-The build output goes into the ignored `build/` folder. You do not need to build again every time you start the game.
+When it prints `Built Minecraft: Story Mode window helpers`, start the game by double-clicking `launchers/Play Minecraft Story Mode.command` in Finder. To start it from Terminal instead, run `./scripts/launch.zsh` from the repository folder.
 
-## Requirements and setup
+You do not need to run the build before every launch. Build again only after cloning the repository or changing the helper source. Build files are kept in the ignored `build/` folder and are not uploaded to GitHub.
 
-- macOS with Xcode Command Line Tools (`xcrun clang`).
-- Homebrew `mingw-w64`, which supplies both `x86_64-w64-mingw32-gcc` and `i686-w64-mingw32-gcc` (`brew install mingw-w64`).
-- The existing Wine 10 bundle, its companion macOS frameworks, and the 32-bit DXVK `d3d9.dll`.
-- Your own Windows game installation. The default location is `~/Downloads/MCSM/Storymode`.
+## Set up another Mac
 
-The launcher defaults to the Wine and DXVK locations used on the original setup Mac. If those locations or the game folder differ, copy `config.example.zsh` to `~/Library/Application Support/MCSM-Wine/config.zsh` and edit the paths. Create the `MCSM-Wine` folder first if needed.
+This repository does not download or include the Windows game, Wine, Wine's companion macOS frameworks, or DXVK. You need your own game installation, a Wine 10 bundle with its companion frameworks, and the 32-bit DXVK `d3d9.dll`. The default game location is `~/Downloads/MCSM/Storymode`.
+
+To compile the helpers, install Xcode Command Line Tools and Homebrew `mingw-w64` (the build needs both the 64-bit and 32-bit MinGW compilers):
+
+```sh
+xcode-select --install
+brew install mingw-w64
+```
+
+From the repository folder, copy the example config and open it for editing:
+
+```sh
+mkdir -p "$HOME/Library/Application Support/MCSM-Wine"
+cp config.example.zsh "$HOME/Library/Application Support/MCSM-Wine/config.zsh"
+open -e "$HOME/Library/Application Support/MCSM-Wine/config.zsh"
+```
+
+Set `MCSM_GAME_DIR`, `MCSM_WINE_ROOT`, `MCSM_WINE_FRAMEWORKS`, and `MCSM_DXVK_D3D9_DLL` to the local paths. They should point to the folder containing `GameApp.exe`, the Wine bundle containing `bin/wine64`, the frameworks folder containing `libinotify.0.dylib`, and the 32-bit DXVK `d3d9.dll`, respectively. The launcher reads this config automatically.
+
+Then build once and start the game:
+
+```sh
+./scripts/build.zsh
+./scripts/launch.zsh
+```
 
 The launcher creates a separate Wine prefix at `~/Library/Application Support/MCSM-Wine/prefix-dxvk`, installs the proxy and DXVK DLL there, and writes logs and display preferences in `~/Library/Application Support/MCSM-Wine`. It sets Telltale's save-folder name to `Minecraft - Story Mode`.
 
